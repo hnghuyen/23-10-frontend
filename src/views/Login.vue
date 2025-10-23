@@ -1,0 +1,210 @@
+<template>
+  <div class="login">
+    <form @submit.prevent="handleLogin" class="login-form">
+      <div class="login-form-welcome">
+        <div class="login-form-welcome-title">Xin chào</div>
+        <div class="login-form-welcome-logo">
+          <img src="/image/logo_login.png" alt="" />
+        </div>
+      </div>
+
+      <div class="login-form-input-and-button">
+        <div class="login-form-input-username">
+          <input v-model="username" type="text" placeholder="Tên đăng nhập" />
+        </div>
+
+        <div class="login-form-input-password">
+          <input v-model="password" type="password" placeholder="Mật khẩu" />
+          <i class="fa-solid fa-eye"></i>
+        </div>
+
+        <button type="submit" class="login-form-btn">Đăng nhập</button>
+      </div>
+
+      <div class="login-form-ask">
+        Bạn chưa có tài khoản?
+        <router-link to="/signup"><span>Đăng ký</span></router-link>
+      </div>
+    </form>
+  </div>
+</template>
+
+<script>
+import { loginService } from '../services/auth/login.service';
+
+export default {
+  name: 'Login',
+  data() {
+    return {
+      username: '',
+      password: '',
+    };
+  },
+  methods: {
+    async handleLogin() {
+      try {
+        const response = await loginService.login({
+          username: this.username,
+          password: this.password,
+        });
+
+        if (response) {
+          // ✅ Nếu là Admin
+          if (response.role === 'Admin') {
+            localStorage.setItem('_id', response._id);
+            localStorage.setItem('role', response.role);
+
+            if (response.hoTen) {
+              localStorage.setItem('hoTen', response.hoTen);
+            }
+
+            this.$router.push('/admin/home');
+            return;
+          }
+
+          // ✅ Nếu là Cán Bộ Tuyển Sinh
+          if (response.role === 'CanBoTuyenSinh') {
+            localStorage.setItem('_id', response._id);
+            localStorage.setItem('role', response.role);
+
+            if (response.hoTen) {
+              localStorage.setItem('hoTen', response.hoTen);
+            }
+
+            this.$router.push('/cbts/home');
+            return;
+          }
+
+          // ❌ Nếu không thuộc quyền hợp lệ
+          alert('Tài khoản không có quyền truy cập!');
+          return;
+        } else {
+          alert('Tên đăng nhập hoặc mật khẩu không đúng!');
+        }
+      } catch {
+        alert('Đã xảy ra lỗi!!!');
+      }
+    },
+  },
+};
+</script>
+
+<style scoped>
+.login {
+  height: 100vh;
+  width: 100%;
+  background-color: #f2f2f2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: url('/image/background_login.jpg') no-repeat center center;
+  background-size: cover; /* để ảnh phủ toàn màn hình */
+}
+
+.login::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(4px);
+}
+
+.login-form {
+  width: 400px;
+  height: 95%;
+  background-color: #fff;
+  border-radius: 16px;
+  border: 1px solid #e0e0e0;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+  padding: 77px 55px 33px 55px;
+  display: flex;
+  justify-content: space-between;
+  flex-direction: column;
+  position: relative;
+  z-index: 1;
+}
+
+.login-form-welcome {
+  text-align: center;
+}
+
+.login-form-welcome-title {
+  font-size: 3.2rem;
+  font-weight: bold;
+}
+
+.login-form-welcome-logo img {
+  height: 70px;
+  width: 145px;
+  margin-top: 6px;
+  object-fit: contain;
+}
+
+.login-form-input-and-button {
+  display: flex;
+  justify-content: space-between;
+  flex-direction: column;
+  gap: 38px;
+}
+
+.login-form-input-and-button input {
+  padding: 0 5px;
+  height: 45px;
+  width: 100%;
+  border: none;
+  outline: none;
+  border-bottom: 2px solid #adadad;
+}
+
+.login-form-input-and-button input:focus {
+  border-bottom: 2px solid #00bfff;
+}
+
+.login-form-input-and-button input::placeholder {
+  font-size: 1.5rem;
+}
+
+.login-form-input-password {
+  position: relative;
+}
+
+.login-form-input-password i {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  right: 5px;
+  font-size: 1.4rem;
+  color: #adadad;
+  cursor: pointer;
+}
+
+.login-form-input-password i:hover {
+  color: #4e9dfc;
+}
+
+.login-form-btn {
+  height: 50px;
+  background-color: #00bfff;
+  border-radius: 30px;
+  color: #fff;
+}
+
+.login-form-btn:hover {
+  background-color: #519bfc;
+}
+
+.login-form-ask {
+  font-size: 1.3rem;
+  font-weight: 400;
+}
+
+.login-form-ask {
+  text-align: center;
+}
+
+.login-form-ask span:hover {
+  color: #776bff;
+  cursor: pointer;
+  font-weight: bold;
+}
+</style>
